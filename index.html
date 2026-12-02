@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0f13">
+<title>Tableau TikTok</title>
+<style>
+  :root {
+    --bg: #0e0f13; --card: #17191f; --line: #262932; --txt: #eceef3; --dim: #8b90a0;
+    --rouge: #ff4d5e; --orange: #ffb02e; --vert: #3ddc84; --bleu: #5aa9ff; --gris: #5b6070;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 40px; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(14,15,19,.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); padding: 12px 16px 0; }
+  header h1 { margin: 0; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; }
+  header small { color: var(--dim); font-weight: 400; font-size: 12px; }
+  nav { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; }
+  nav button { background: none; border: 0; color: var(--dim); font: inherit; font-weight: 600;
+    padding: 8px 12px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  nav button.on { color: var(--txt); border-color: var(--txt); }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 0; }
+  section { display: none; } section.on { display: block; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 22px 0 8px; }
+  h2:first-child { margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--line); object-fit: cover; flex: none; }
+  .av.big { width: 46px; height: 46px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .t-actif { background: rgba(61,220,132,.15); color: var(--vert); }
+  .t-pause { background: rgba(255,176,46,.15); color: var(--orange); }
+  .t-abandonne { background: rgba(91,96,112,.25); color: var(--dim); }
+  .t-a_connecter { background: rgba(90,169,255,.15); color: var(--bleu); }
+  .alerte { display: flex; gap: 10px; align-items: flex-start; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 7px; flex: none; }
+  .d-rouge { background: var(--rouge); } .d-orange { background: var(--orange); } .d-info { background: var(--bleu); }
+  .dim { color: var(--dim); font-size: 13px; }
+  .jour { font-weight: 700; margin: 18px 0 6px; font-size: 14px; }
+  .slot { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .slot:last-child { border: 0; }
+  .heure { font-variant-numeric: tabular-nums; font-weight: 700; width: 48px; flex: none; }
+  .slot.passe { opacity: .45; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .thumbs a { position: relative; display: block; aspect-ratio: 9/16; border-radius: 8px; overflow: hidden; background: var(--line); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; }
+  .thumbs span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 3px; font-size: 11px; font-weight: 700;
+    background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+  .stats { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; }
+  .stats b { font-size: 15px; }
+  .theme { margin: 8px 0 0; }
+  .kv { font-size: 13px; color: var(--dim); margin-top: 4px; }
+  .kv b { color: var(--txt); font-weight: 600; }
+  .vide { color: var(--dim); text-align: center; padding: 30px 0; }
+  .err { color: var(--rouge); font-size: 13px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  th { color: var(--dim); font-weight: 600; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tableau TikTok <small id="maj">…</small></h1>
+  <nav>
+    <button data-s="faire" class="on">À faire</button>
+    <button data-s="prog">Programmé</button>
+    <button data-s="comptes">Comptes</button>
+    <button data-s="posts">Derniers posts</button>
+  </nav>
+</header>
+<main>
+  <section id="faire" class="on"></section>
+  <section id="prog"></section>
+  <section id="comptes"></section>
+  <section id="posts"></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const n = (x) => x == null ? "–" : x >= 1e6 ? (x / 1e6).toFixed(1).replace(".0", "") + " M" : x >= 1e4 ? Math.round(x / 1e3) + " k" : x >= 1e3 ? (x / 1e3).toFixed(1).replace(".0", "") + " k" : String(x);
+const STATUT = { actif: "actif", pause: "en pause", abandonne: "abandonné", a_connecter: "à connecter" };
+const hm = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+function quand(d) {
+  const j = new Date(); j.setHours(0, 0, 0, 0);
+  const k = new Date(d); k.setHours(0, 0, 0, 0);
+  const diff = Math.round((k - j) / 864e5);
+  if (diff === 0) return "Aujourd'hui";
+  if (diff === 1) return "Demain";
+  if (diff === -1) return "Hier";
+  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+}
+function depuis(d) {
+  const h = (Date.now() - d) / 36e5;
+  if (h < 1) return Math.max(1, Math.round(h * 60)) + " min";
+  if (h < 48) return Math.round(h) + " h";
+  return Math.round(h / 24) + " j";
+}
+const av = (c, big) => c.api?.user?.avatar_url
+  ? `<img class="av${big ? " big" : ""}" src="${esc(c.api.user.avatar_url)}" alt="" referrerpolicy="no-referrer">`
+  : `<div class="av${big ? " big" : ""}"></div>`;
+
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button, section").forEach((e) => e.classList.remove("on"));
+  b.classList.add("on"); $("#" + b.dataset.s).classList.add("on"); scrollTo(0, 0);
+});
+
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function dechiffre(E, mdp) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
+  const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(E.sel), iterations: E.iter },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.iv) }, cle, b64(E.ct));
+  return JSON.parse(new TextDecoder().decode(clair));
+}
+async function charge() {
+  const E = await (await fetch("data.enc.json?" + Date.now(), { cache: "no-store" })).json();
+  let mdp = localStorage.getItem("mdp");
+  for (;;) {
+    if (mdp) { try { const D = await dechiffre(E, mdp); localStorage.setItem("mdp", mdp); return D; } catch { localStorage.removeItem("mdp"); } }
+    mdp = await demande(!!mdp);
+  }
+}
+function demande(rate) {
+  return new Promise((ok) => {
+    $("#faire").innerHTML = `<form class="card" id="login"><b>Mot de passe</b>${rate ? '<div class="err">Mauvais mot de passe</div>' : ""}
+      <input type="password" id="mdp" autocomplete="current-password" style="width:100%;margin:10px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit">
+      <button style="width:100%;padding:10px;border:0;border-radius:10px;background:var(--txt);color:var(--bg);font:inherit;font-weight:700">Ouvrir</button></form>`;
+    $("#mdp").focus();
+    $("#login").onsubmit = (e) => { e.preventDefault(); ok($("#mdp").value); };
+  });
+}
+
+charge().then((D) => {
+  const C = Object.fromEntries(D.comptes.map((c) => [c.id, c]));
+  const maj = new Date(D.maj);
+  $("#maj").textContent = "maj il y a " + depuis(maj) + (Date.now() - maj > 2 * 36e5 ? " ⚠️ PC éteint ?" : "");
+
+  // À faire
+  const al = D.alertes;
+  $("#faire").innerHTML = (al.length ? "" : `<div class="vide">Rien à signaler 👌</div>`) + al.map((a) => `
+    <div class="card alerte"><div class="dot d-${a.niveau}"></div>
+      <div><div class="dim">${esc(C[a.compte]?.nom || a.compte)}</div>${esc(a.texte)}</div></div>`).join("");
+
+  // Programmé
+  const slots = [];
+  D.taches.forEach((t) => t.prochains.forEach((p) => slots.push({ t, d: new Date(p) })));
+  slots.sort((a, b) => a.d - b.d);
+  let html = "", jour = "";
+  slots.forEach(({ t, d }) => {
+    const q = quand(d);
+    if (q !== jour) { html += (jour ? "</div>" : "") + `<div class="jour">${esc(q)}</div><div class="card">`; jour = q; }
+    const c = C[t.compte] || { nom: t.compte };
+    html += `<div class="slot"><div class="heure">${hm(d)}</div>${av(c)}
+      <div><b>${esc(c.nom)}</b><div class="dim">${t.auto ? "Automatique : le post est créé au moment de publier" : "Post programmé"} · ${esc(t.nom)}</div></div></div>`;
+  });
+  const off = D.taches.filter((t) => t.etat === "Disabled");
+  $("#prog").innerHTML = (html ? html + "</div>" : `<div class="vide">Rien de programmé</div>`)
+    + (off.length ? `<h2>Tâches en pause</h2><div class="card">${off.map((t) =>
+      `<div class="slot"><div class="heure">⏸</div><div><b>${esc(C[t.compte]?.nom || t.compte)}</b><div class="dim">${esc(t.nom)}</div></div></div>`).join("")}</div>` : "")
+    + `<p class="dim">Le contenu des posts automatiques n'existe pas encore : chaque tâche le fabrique juste avant de publier. Il apparaît dans « Derniers posts » une fois en ligne.</p>`;
+
+  // Comptes
+  const ordre = { actif: 0, pause: 1, a_connecter: 2, abandonne: 3 };
+  $("#comptes").innerHTML = [...D.comptes].sort((a, b) => ordre[a.statut] - ordre[b.statut]).map((c) => {
+    const u = c.api?.user, v = c.api?.videos || [];
+    const prochain = D.taches.filter((t) => t.compte === c.id).flatMap((t) => t.prochains).sort()[0];
+    return `<div class="card">
+      <div class="row">${av(c, 1)}<div style="flex:1"><b>${esc(c.nom)}</b> <span class="tag t-${c.statut}">${STATUT[c.statut]}</span>
+        <div class="dim">${esc(c.plateformes.join(" · "))} · pousse ${esc(c.produit)}</div></div></div>
+      <p class="theme">${esc(c.thematique)}</p>
+      <div class="kv">Cible : <b>${esc(c.cible)}</b></div>
+      <div class="kv">Dernier post : <b>${v[0] ? "il y a " + depuis(new Date(v[0].date)) : "–"}</b> · Prochain : <b>${prochain ? quand(new Date(prochain)).toLowerCase() + " " + hm(new Date(prochain)) : "rien"}</b></div>
+      ${u ? `<div class="stats"><span><b>${n(u.follower_count)}</b> abonnés</span><span><b>${n(u.likes_count)}</b> likes</span><span><b>${n(u.video_count)}</b> posts</span></div>` : ""}
+      ${c.api?.erreur ? `<div class="err">${esc(c.api.erreur)}</div>` : ""}
+      ${v.length ? `<div class="thumbs">${v.slice(0, 4).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.cover)}" alt="" referrerpolicy="no-referrer"><span>▶ ${n(x.vues)}</span></a>`).join("")}</div>` : ""}
+      <div class="kv" style="margin-top:8px">Dossier : <b>${esc(c.dossier)}</b></div>
+    </div>`;
+  }).join("");
+
+  // Derniers posts (tous comptes)
+  const tous = D.comptes.flatMap((c) => (c.api?.videos || []).map((x) => ({ ...x, c })))
+    .sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 40);
+  $("#posts").innerHTML = `<div class="card"><table><tr><th></th><th>Post</th><th class="n">Vues</th><th class="n">♥</th><th class="n">↗</th></tr>${tous.map((x) => `
+    <tr><td style="width:44px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.cover)}" style="width:40px;height:56px;object-fit:cover;border-radius:6px" loading="lazy" referrerpolicy="no-referrer" alt=""></a></td>
+    <td><b>${esc(x.c.nom)}</b> <span class="dim">· ${esc(quand(new Date(x.date)).toLowerCase())} ${hm(new Date(x.date))}</span><div class="dim">${esc(x.titre.slice(0, 90))}</div></td>
+    <td class="n">${n(x.vues)}</td><td class="n">${n(x.likes)}</td><td class="n">${n(x.partages)}</td></tr>`).join("")}</table></div>`;
+}).catch((e) => { $("#faire").innerHTML = `<div class="vide">Impossible de lire les données (${esc(e.message)})</div>`; });
+</script>
+</body>
+</html>
