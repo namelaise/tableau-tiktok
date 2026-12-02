@@ -8,59 +8,87 @@
 <title>Tableau TikTok</title>
 <style>
   :root {
-    --bg: #0e0f13; --card: #17191f; --line: #262932; --txt: #eceef3; --dim: #8b90a0;
-    --rouge: #ff4d5e; --orange: #ffb02e; --vert: #3ddc84; --bleu: #5aa9ff; --gris: #5b6070;
+    --bg: #0e0f13; --card: #17191f; --card2: #1d2027; --line: #262932; --txt: #eceef3; --dim: #8b90a0;
+    --rouge: #ff4d5e; --orange: #ffb02e; --vert: #3ddc84; --bleu: #5aa9ff; --violet: #b28dff;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--txt);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: env(safe-area-inset-top) 0 40px; }
-  header { position: sticky; top: 0; z-index: 5; background: rgba(14,15,19,.92); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line); padding: 12px 16px 0; }
-  header h1 { margin: 0; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; }
-  header small { color: var(--dim); font-weight: 400; font-size: 12px; }
-  nav { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; }
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-bottom: 40px; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(14,15,19,.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 14px 0; }
+  header h1 { margin: 0; font-size: 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  header small { color: var(--dim); font-weight: 400; font-size: 12px; text-align: right; }
+  nav { display: flex; gap: 2px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
   nav button { background: none; border: 0; color: var(--dim); font: inherit; font-weight: 600;
-    padding: 8px 12px; border-bottom: 2px solid transparent; white-space: nowrap; }
+    padding: 8px 11px; border-bottom: 2px solid transparent; white-space: nowrap; }
   nav button.on { color: var(--txt); border-color: var(--txt); }
-  main { max-width: 760px; margin: 0 auto; padding: 14px 14px 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 12px 12px 0; }
   section { display: none; } section.on { display: block; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 22px 0 8px; }
-  h2:first-child { margin-top: 4px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); margin: 22px 2px 8px;
+    display: flex; justify-content: space-between; gap: 8px; }
+  h2 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+  .card.flush { padding: 0; overflow: hidden; }
   .row { display: flex; gap: 10px; align-items: center; }
-  .av { width: 34px; height: 34px; border-radius: 50%; background: var(--line); object-fit: cover; flex: none; }
+  .av { width: 30px; height: 30px; border-radius: 50%; background: var(--line); object-fit: cover; flex: none; }
   .av.big { width: 46px; height: 46px; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
-  .t-actif { background: rgba(61,220,132,.15); color: var(--vert); }
-  .t-pause { background: rgba(255,176,46,.15); color: var(--orange); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .t-actif, .s-publie { background: rgba(61,220,132,.14); color: var(--vert); }
+  .t-pause, .s-pas_publie { background: rgba(255,176,46,.14); color: var(--orange); }
+  .s-pas_lance { background: rgba(255,77,94,.14); color: var(--rouge); }
   .t-abandonne { background: rgba(91,96,112,.25); color: var(--dim); }
-  .t-a_connecter { background: rgba(90,169,255,.15); color: var(--bleu); }
+  .t-a_connecter, .s-a_venir, .s-en_cours { background: rgba(90,169,255,.14); color: var(--bleu); }
+  .s-manuel { background: rgba(178,141,255,.14); color: var(--violet); }
   .alerte { display: flex; gap: 10px; align-items: flex-start; }
   .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 7px; flex: none; }
   .d-rouge { background: var(--rouge); } .d-orange { background: var(--orange); } .d-info { background: var(--bleu); }
   .dim { color: var(--dim); font-size: 13px; }
-  .jour { font-weight: 700; margin: 18px 0 6px; font-size: 14px; }
-  .slot { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  .slot:last-child { border: 0; }
-  .heure { font-variant-numeric: tabular-nums; font-weight: 700; width: 48px; flex: none; }
-  .slot.passe { opacity: .45; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+  .chips button { flex: none; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card);
+    color: var(--txt); border-radius: 99px; padding: 4px 10px 4px 4px; font: inherit; font-size: 13px; }
+  .chips button.tous { padding: 4px 12px; }
+  .chips button.on { background: var(--txt); color: var(--bg); border-color: var(--txt); }
+  .chips .av { width: 22px; height: 22px; }
+  .ev { border-bottom: 1px solid var(--line); }
+  .ev:last-child { border: 0; }
+  .ev > summary { list-style: none; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; cursor: pointer; }
+  .ev > summary::-webkit-details-marker { display: none; }
+  .heure { font-variant-numeric: tabular-nums; font-weight: 700; width: 44px; flex: none; padding-top: 4px; }
+  .ev .mini { width: 38px; height: 54px; border-radius: 6px; object-fit: cover; flex: none; background: var(--line); }
+  .ev .corps { flex: 1; min-width: 0; }
+  .ev .titre { font-size: 14px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .ev .raison { font-size: 13px; color: var(--dim); margin-top: 2px; }
+  .ev[open] > summary { background: var(--card2); }
+  .detail { padding: 10px 12px 14px 66px; background: var(--card2); font-size: 13px; }
+  .detail .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 10px; }
+  .detail .stats div { background: var(--bg); border-radius: 8px; padding: 6px; text-align: center; }
+  .detail .stats b { display: block; font-size: 15px; }
+  .etapes { margin: 6px 0 0; padding: 0; list-style: none; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    color: #c5c9d4; max-height: 320px; overflow: auto; background: var(--bg); border-radius: 8px; padding: 8px; }
+  .etapes li { padding: 2px 0; border-bottom: 1px dashed #22252d; word-break: break-word; }
+  .etapes li:last-child { border: 0; }
+  a { color: var(--bleu); }
+  .bilan { display: flex; gap: 6px; flex-wrap: wrap; }
   .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
   .thumbs a { position: relative; display: block; aspect-ratio: 9/16; border-radius: 8px; overflow: hidden; background: var(--line); }
   .thumbs img { width: 100%; height: 100%; object-fit: cover; }
-  .thumbs span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 3px; font-size: 11px; font-weight: 700;
+  .thumbs span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 3px; font-size: 11px; font-weight: 700; color: #fff;
     background: linear-gradient(transparent, rgba(0,0,0,.8)); }
-  .stats { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; }
-  .stats b { font-size: 15px; }
+  .kpis { display: flex; gap: 14px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
+  .kpis b { font-size: 15px; }
   .theme { margin: 8px 0 0; }
   .kv { font-size: 13px; color: var(--dim); margin-top: 4px; }
   .kv b { color: var(--txt); font-weight: 600; }
+  .warn { font-size: 13px; color: var(--orange); margin-top: 4px; }
   .vide { color: var(--dim); text-align: center; padding: 30px 0; }
   .err { color: var(--rouge); font-size: 13px; margin-top: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td, th { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  td, th { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--dim); font-weight: 600; }
-  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  input.champ { width: 100%; margin: 10px 0; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--txt); font: inherit; }
+  button.go { width: 100%; padding: 10px; border: 0; border-radius: 10px; background: var(--txt); color: var(--bg); font: inherit; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -68,14 +96,14 @@
   <h1>Tableau TikTok <small id="maj">…</small></h1>
   <nav>
     <button data-s="faire" class="on">À faire</button>
-    <button data-s="prog">Programmé</button>
+    <button data-s="planning">Planning</button>
     <button data-s="comptes">Comptes</button>
-    <button data-s="posts">Derniers posts</button>
+    <button data-s="posts">Posts</button>
   </nav>
 </header>
 <main>
   <section id="faire" class="on"></section>
-  <section id="prog"></section>
+  <section id="planning"></section>
   <section id="comptes"></section>
   <section id="posts"></section>
 </main>
@@ -83,8 +111,11 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const n = (x) => x == null ? "–" : x >= 1e6 ? (x / 1e6).toFixed(1).replace(".0", "") + " M" : x >= 1e4 ? Math.round(x / 1e3) + " k" : x >= 1e3 ? (x / 1e3).toFixed(1).replace(".0", "") + " k" : String(x);
+const pct = (a, b) => b ? (100 * a / b).toFixed(1).replace(".0", "") + " %" : "–";
 const STATUT = { actif: "actif", pause: "en pause", abandonne: "abandonné", a_connecter: "à connecter" };
+const ETAT = { publie: "✅ Publié", pas_publie: "❌ Pas publié", pas_lance: "⏭ Pas lancé", a_venir: "🕒 À venir", en_cours: "⏳ En cours", manuel: "✋ Manuel" };
 const hm = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const jourCle = (d) => d.toLocaleDateString("fr-CA");
 function quand(d) {
   const j = new Date(); j.setHours(0, 0, 0, 0);
   const k = new Date(d); k.setHours(0, 0, 0, 0);
@@ -92,7 +123,7 @@ function quand(d) {
   if (diff === 0) return "Aujourd'hui";
   if (diff === 1) return "Demain";
   if (diff === -1) return "Hier";
-  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase());
 }
 function depuis(d) {
   const h = (Date.now() - d) / 36e5;
@@ -100,22 +131,21 @@ function depuis(d) {
   if (h < 48) return Math.round(h) + " h";
   return Math.round(h / 24) + " j";
 }
-const av = (c, big) => c.api?.user?.avatar_url
-  ? `<img class="av${big ? " big" : ""}" src="${esc(c.api.user.avatar_url)}" alt="" referrerpolicy="no-referrer">`
-  : `<div class="av${big ? " big" : ""}"></div>`;
+const av = (c, cls = "") => c?.api?.user?.avatar_url
+  ? `<img class="av ${cls}" src="${esc(c.api.user.avatar_url)}" alt="" referrerpolicy="no-referrer">` : `<div class="av ${cls}"></div>`;
 
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button, section").forEach((e) => e.classList.remove("on"));
   b.classList.add("on"); $("#" + b.dataset.s).classList.add("on"); scrollTo(0, 0);
 });
 
+// ---------- déchiffrement ----------
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 async function dechiffre(E, mdp) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
   const cle = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(E.sel), iterations: E.iter },
     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.iv) }, cle, b64(E.ct));
-  return JSON.parse(new TextDecoder().decode(clair));
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(E.iv) }, cle, b64(E.ct))));
 }
 async function charge() {
   const E = await (await fetch("data.enc.json?" + Date.now(), { cache: "no-store" })).json();
@@ -128,68 +158,129 @@ async function charge() {
 function demande(rate) {
   return new Promise((ok) => {
     $("#faire").innerHTML = `<form class="card" id="login"><b>Mot de passe</b>${rate ? '<div class="err">Mauvais mot de passe</div>' : ""}
-      <input type="password" id="mdp" autocomplete="current-password" style="width:100%;margin:10px 0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:inherit">
-      <button style="width:100%;padding:10px;border:0;border-radius:10px;background:var(--txt);color:var(--bg);font:inherit;font-weight:700">Ouvrir</button></form>`;
+      <input class="champ" type="password" id="mdp" autocomplete="current-password"><button class="go">Ouvrir</button></form>`;
     $("#mdp").focus();
     $("#login").onsubmit = (e) => { e.preventDefault(); ok($("#mdp").value); };
   });
 }
 
-charge().then((D) => {
-  const C = Object.fromEntries(D.comptes.map((c) => [c.id, c]));
+// ---------- rendu ----------
+let D, C, V, filtre = "tous";
+
+function rendu() {
+  C = Object.fromEntries(D.comptes.map((c) => [c.id, c]));
+  V = {};
+  D.comptes.forEach((c) => (c.api?.videos || []).forEach((v) => V[v.id] = { ...v, compte: c.id }));
   const maj = new Date(D.maj);
   $("#maj").textContent = "maj il y a " + depuis(maj) + (Date.now() - maj > 2 * 36e5 ? " ⚠️ PC éteint ?" : "");
+  renduFaire(); renduPlanning(); renduComptes(); renduPosts();
+}
 
-  // À faire
+function renduFaire() {
   const al = D.alertes;
   $("#faire").innerHTML = (al.length ? "" : `<div class="vide">Rien à signaler 👌</div>`) + al.map((a) => `
     <div class="card alerte"><div class="dot d-${a.niveau}"></div>
       <div><div class="dim">${esc(C[a.compte]?.nom || a.compte)}</div>${esc(a.texte)}</div></div>`).join("");
+}
 
-  // Programmé
-  const slots = [];
-  D.taches.forEach((t) => t.prochains.forEach((p) => slots.push({ t, d: new Date(p) })));
-  slots.sort((a, b) => a.d - b.d);
-  let html = "", jour = "";
-  slots.forEach(({ t, d }) => {
-    const q = quand(d);
-    if (q !== jour) { html += (jour ? "</div>" : "") + `<div class="jour">${esc(q)}</div><div class="card">`; jour = q; }
-    const c = C[t.compte] || { nom: t.compte };
-    html += `<div class="slot"><div class="heure">${hm(d)}</div>${av(c)}
-      <div><b>${esc(c.nom)}</b><div class="dim">${t.auto ? "Automatique : le post est créé au moment de publier" : "Post programmé"} · ${esc(t.nom)}</div></div></div>`;
-  });
-  const off = D.taches.filter((t) => t.etat === "Disabled");
-  $("#prog").innerHTML = (html ? html + "</div>" : `<div class="vide">Rien de programmé</div>`)
-    + (off.length ? `<h2>Tâches en pause</h2><div class="card">${off.map((t) =>
-      `<div class="slot"><div class="heure">⏸</div><div><b>${esc(C[t.compte]?.nom || t.compte)}</b><div class="dim">${esc(t.nom)}</div></div></div>`).join("")}</div>` : "")
-    + `<p class="dim">Le contenu des posts automatiques n'existe pas encore : chaque tâche le fabrique juste avant de publier. Il apparaît dans « Derniers posts » une fois en ligne.</p>`;
+function evenement(e) {
+  const c = C[e.compte] || { nom: e.compte };
+  const d = new Date(e.date), v = e.post ? V[e.post] : null;
+  const titre = v?.titre || (e.statut === "a_venir" ? "Post fabriqué au moment de publier" : "");
+  let raison = e.raison || "";
+  if (e.statut === "publie" && e.publie_a) {
+    const ecart = Math.round((new Date(e.publie_a) - d) / 6e4);
+    raison = `En ligne à ${hm(new Date(e.publie_a))}` + (e.type === "creneau" && ecart > 3 ? ` (${ecart} min après le début du créneau)` : "");
+  }
+  if (e.statut === "a_venir") {  // l'état actuel (STOP, voix épuisée, stock) ne concerne que le prochain créneau du compte
+    const premier = D.planning.find((x) => x.compte === e.compte && x.statut === "a_venir");
+    raison = premier === e ? (C[e.compte]?.etat_auto || []).join(" · ") : "";
+  }
+  const detail = [];
+  if (v) {
+    detail.push(`<div class="stats"><div><b>${n(v.vues)}</b>vues</div><div><b>${n(v.likes)}</b>likes</div><div><b>${n(v.commentaires)}</b>comm.</div><div><b>${n(v.partages)}</b>partages</div></div>`);
+    detail.push(`<div>Taux de like : <b>${pct(v.likes, v.vues)}</b> · partage : <b>${pct(v.partages, v.vues)}</b>${v.duree ? ` · durée ${v.duree} s` : ""}</div>`);
+    detail.push(`<div style="margin:6px 0">${esc(v.titre)}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Ouvrir sur TikTok ↗</a>`);
+  }
+  if (e.tache) detail.push(`<div class="dim" style="margin-top:8px">Tâche ${esc(e.tache)}${e.log_fichier ? ` · journal ${esc(e.log_fichier)}` : ""}</div>`);
+  if (e.etapes?.length) detail.push(`<ul class="etapes">${e.etapes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  else if (e.extrait?.length) detail.push(`<ul class="etapes">${e.extrait.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
+  return `<details class="ev"><summary>
+      <div class="heure">${hm(d)}</div>
+      ${v?.cover ? `<img class="mini" src="${esc(v.cover)}" loading="lazy" referrerpolicy="no-referrer" alt="">` : ""}
+      <div class="corps">
+        <div class="row" style="gap:6px;flex-wrap:wrap">${av(c)}<b style="font-size:14px">${esc(c.nom)}</b><span class="tag s-${e.statut}">${ETAT[e.statut]}</span></div>
+        ${titre ? `<div class="titre">${esc(titre)}</div>` : ""}
+        ${raison ? `<div class="raison">${esc(raison)}</div>` : ""}
+      </div></summary>${detail.length ? `<div class="detail">${detail.join("")}</div>` : ""}</details>`;
+}
 
-  // Comptes
+function renduPlanning() {
+  const comptes = D.comptes.filter((c) => D.planning.some((e) => e.compte === c.id));
+  const chips = `<div class="chips"><button class="tous ${filtre === "tous" ? "on" : ""}" data-f="tous">Tous</button>${comptes.map((c) =>
+    `<button data-f="${c.id}" class="${filtre === c.id ? "on" : ""}">${av(c)}${esc(c.nom.replace(/ \(.*/, ""))}</button>`).join("")}</div>`;
+  const evs = D.planning.filter((e) => filtre === "tous" || e.compte === filtre);
+  const now = Date.now();
+  const futur = evs.filter((e) => e.statut === "a_venir");
+  const passe = evs.filter((e) => e.statut !== "a_venir").reverse();
+  let html = chips;
+  // à venir, par jour
+  const parJour = (liste) => { const m = new Map(); liste.forEach((e) => { const k = jourCle(new Date(e.date)); m.set(k, [...(m.get(k) || []), e]); }); return m; };
+  if (futur.length) {
+    for (const [, l] of parJour(futur)) {
+      html += `<h2>À venir · ${esc(quand(new Date(l[0].date)))}<span>${l.length} créneau${l.length > 1 ? "x" : ""}</span></h2><div class="card flush">${l.map(evenement).join("")}</div>`;
+    }
+  } else html += `<h2>À venir</h2><div class="card vide">Rien de programmé</div>`;
+  for (const [, l] of parJour(passe)) {
+    const cr = l.filter((e) => e.type === "creneau");
+    const ok = cr.filter((e) => e.statut === "publie").length, man = l.filter((e) => e.type === "manuel").length;
+    const bilan = `${ok}/${cr.length} créneaux publiés${man ? ` · ${man} manuel${man > 1 ? "s" : ""}` : ""}`;
+    html += `<h2>${esc(quand(new Date(l[0].date)))}<span>${bilan}</span></h2><div class="card flush">${l.map(evenement).join("")}</div>`;
+  }
+  html += `<p class="dim">✅ la tâche a publié · ❌ elle a tourné sans publier (raison tirée de son journal) · ⏭ elle n'a pas tourné · ✋ post fait à la main. Touchez une ligne pour le détail du passage.</p>`;
+  $("#planning").innerHTML = html;
+  $("#planning").querySelectorAll(".chips button").forEach((b) => b.onclick = () => { filtre = b.dataset.f; renduPlanning(); });
+}
+
+function renduComptes() {
   const ordre = { actif: 0, pause: 1, a_connecter: 2, abandonne: 3 };
+  const now = Date.now();
   $("#comptes").innerHTML = [...D.comptes].sort((a, b) => ordre[a.statut] - ordre[b.statut]).map((c) => {
     const u = c.api?.user, v = c.api?.videos || [];
-    const prochain = D.taches.filter((t) => t.compte === c.id).flatMap((t) => t.prochains).sort()[0];
+    const ev = D.planning.filter((e) => e.compte === c.id);
+    const prochain = ev.find((e) => e.statut === "a_venir");
+    const j2 = ev.filter((e) => now - new Date(e.date) < 48 * 36e5 && e.statut !== "a_venir");
+    const posts48 = j2.filter((e) => e.post).length, cr48 = j2.filter((e) => e.type === "creneau");
+    const v7 = v.filter((x) => now - new Date(x.date) < 7 * 864e5);
+    const moy = v7.length ? Math.round(v7.reduce((s, x) => s + (x.vues || 0), 0) / v7.length) : null;
+    const best = [...v7].sort((a, b) => (b.vues || 0) - (a.vues || 0))[0];
     return `<div class="card">
-      <div class="row">${av(c, 1)}<div style="flex:1"><b>${esc(c.nom)}</b> <span class="tag t-${c.statut}">${STATUT[c.statut]}</span>
+      <div class="row">${av(c, "big")}<div style="flex:1"><b>${esc(c.nom)}</b> <span class="tag t-${c.statut}">${STATUT[c.statut]}</span>
         <div class="dim">${esc(c.plateformes.join(" · "))} · pousse ${esc(c.produit)}</div></div></div>
       <p class="theme">${esc(c.thematique)}</p>
       <div class="kv">Cible : <b>${esc(c.cible)}</b></div>
-      <div class="kv">Dernier post : <b>${v[0] ? "il y a " + depuis(new Date(v[0].date)) : "–"}</b> · Prochain : <b>${prochain ? quand(new Date(prochain)).toLowerCase() + " " + hm(new Date(prochain)) : "rien"}</b></div>
-      ${u ? `<div class="stats"><span><b>${n(u.follower_count)}</b> abonnés</span><span><b>${n(u.likes_count)}</b> likes</span><span><b>${n(u.video_count)}</b> posts</span></div>` : ""}
+      <div class="kv">Dernier post : <b>${v[0] ? "il y a " + depuis(new Date(v[0].date)) : "–"}</b> · Prochain créneau : <b>${prochain ? quand(new Date(prochain.date)).toLowerCase() + " " + hm(new Date(prochain.date)) : "aucun"}</b></div>
+      <div class="kv">48 h : <b>${posts48} post${posts48 > 1 ? "s" : ""}</b>${cr48.length ? ` · créneaux auto <b>${cr48.filter((e) => e.statut === "publie").length}/${cr48.length}</b> publiés` : ""}</div>
+      ${moy != null ? `<div class="kv">7 jours : <b>${v7.length} posts</b>, <b>${n(moy)}</b> vues en moyenne${best ? `, meilleur <b>${n(best.vues)}</b>` : ""}</div>` : ""}
+      ${(c.etat_auto || []).map((m) => `<div class="warn">• ${esc(m)}</div>`).join("")}
+      ${u ? `<div class="kpis"><span><b>${n(u.follower_count)}</b> abonnés</span><span><b>${n(u.likes_count)}</b> likes</span><span><b>${n(u.video_count)}</b> posts</span></div>` : ""}
       ${c.api?.erreur ? `<div class="err">${esc(c.api.erreur)}</div>` : ""}
       ${v.length ? `<div class="thumbs">${v.slice(0, 4).map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(x.cover)}" alt="" referrerpolicy="no-referrer"><span>▶ ${n(x.vues)}</span></a>`).join("")}</div>` : ""}
-      <div class="kv" style="margin-top:8px">Dossier : <b>${esc(c.dossier)}</b></div>
+      <div class="kv" style="margin-top:8px">Dossier : <b>${esc(c.auto?.dossier || c.dossier)}</b></div>
     </div>`;
   }).join("");
+}
 
-  // Derniers posts (tous comptes)
-  const tous = D.comptes.flatMap((c) => (c.api?.videos || []).map((x) => ({ ...x, c })))
-    .sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 40);
-  $("#posts").innerHTML = `<div class="card"><table><tr><th></th><th>Post</th><th class="n">Vues</th><th class="n">♥</th><th class="n">↗</th></tr>${tous.map((x) => `
+function renduPosts() {
+  const tous = Object.values(V).sort((a, b) => new Date(b.date) - new Date(a.date));
+  $("#posts").innerHTML = `<div class="card"><table><tr><th></th><th>Post</th><th class="n">Vues</th><th class="n">♥</th><th class="n">💬</th><th class="n">↗</th></tr>${tous.map((x) => `
     <tr><td style="width:44px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.cover)}" style="width:40px;height:56px;object-fit:cover;border-radius:6px" loading="lazy" referrerpolicy="no-referrer" alt=""></a></td>
-    <td><b>${esc(x.c.nom)}</b> <span class="dim">· ${esc(quand(new Date(x.date)).toLowerCase())} ${hm(new Date(x.date))}</span><div class="dim">${esc(x.titre.slice(0, 90))}</div></td>
-    <td class="n">${n(x.vues)}</td><td class="n">${n(x.likes)}</td><td class="n">${n(x.partages)}</td></tr>`).join("")}</table></div>`;
-}).catch((e) => { $("#faire").innerHTML = `<div class="vide">Impossible de lire les données (${esc(e.message)})</div>`; });
+    <td><b>${esc(C[x.compte].nom.replace(/ \(.*/, ""))}</b> <span class="dim">· ${esc(quand(new Date(x.date)).toLowerCase())} ${hm(new Date(x.date))}</span><div class="dim">${esc(x.titre.slice(0, 110))}</div></td>
+    <td class="n">${n(x.vues)}</td><td class="n">${n(x.likes)}</td><td class="n">${n(x.commentaires)}</td><td class="n">${n(x.partages)}</td></tr>`).join("")}</table></div>`;
+}
+
+charge().then((d) => { D = d; rendu(); })
+  .catch((e) => { $("#faire").innerHTML = `<div class="vide">Impossible de lire les données (${esc(e.message)})</div>`; });
 </script>
 </body>
 </html>
