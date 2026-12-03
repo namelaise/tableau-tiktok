@@ -186,7 +186,7 @@ function renduFaire() {
 function evenement(e) {
   const c = C[e.compte] || { nom: e.compte };
   const d = new Date(e.date), v = e.post ? V[e.post] : null;
-  const titre = v?.titre || (e.statut === "a_venir" ? "Post fabriqué au moment de publier" : "");
+  const titre = e.titre_journal || v?.titre || (e.statut === "a_venir" ? "Post fabriqué au moment de publier" : "");
   let raison = e.raison || "";
   if (e.statut === "publie" && e.publie_a) {
     const ecart = Math.round((new Date(e.publie_a) - d) / 6e4);
@@ -195,13 +195,19 @@ function evenement(e) {
   if (e.statut === "a_venir") {  // l'état actuel (STOP, voix épuisée, stock) ne concerne que le prochain créneau du compte
     const premier = D.planning.find((x) => x.compte === e.compte && x.statut === "a_venir");
     raison = premier === e ? (C[e.compte]?.etat_auto || []).join(" · ") : "";
+    if (e.type === "prevu") raison = "Programmé par une session";
   }
+  if (e.verdict) raison = (raison ? raison + " · " : "") + "Verdict : " + e.verdict;
+  else if (e.a_juger) raison = (raison ? raison + " · " : "") + "À juger " + quand(new Date(e.a_juger)).toLowerCase() + " " + hm(new Date(e.a_juger));
   const detail = [];
   if (v) {
     detail.push(`<div class="stats"><div><b>${n(v.vues)}</b>vues</div><div><b>${n(v.likes)}</b>likes</div><div><b>${n(v.commentaires)}</b>comm.</div><div><b>${n(v.partages)}</b>partages</div></div>`);
     detail.push(`<div>Taux de like : <b>${pct(v.likes, v.vues)}</b> · partage : <b>${pct(v.partages, v.vues)}</b>${v.duree ? ` · durée ${v.duree} s` : ""}</div>`);
-    detail.push(`<div style="margin:6px 0">${esc(v.titre)}</div><a href="${esc(v.url)}" target="_blank" rel="noopener">Ouvrir sur TikTok ↗</a>`);
+    detail.push(`${e.titre_journal ? "" : `<div style="margin:6px 0">${esc(v.titre)}</div>`}<div style="margin-top:6px"><a href="${esc(v.url)}" target="_blank" rel="noopener">Ouvrir sur TikTok ↗</a></div>`);
   }
+  if (e.note) detail.push(`<div style="margin-top:8px">📝 ${esc(e.note)}</div>`);
+  if (e.titre_journal && v?.titre && v.titre !== e.titre_journal) detail.push(`<div class="dim" style="margin-top:6px">Légende TikTok : ${esc(v.titre)}</div>`);
+  if (e.jid) detail.push(`<div class="dim" style="margin-top:6px">Noté par une session Claude (réf. ${esc(e.jid)})</div>`);
   if (e.tache) detail.push(`<div class="dim" style="margin-top:8px">Tâche ${esc(e.tache)}${e.log_fichier ? ` · journal ${esc(e.log_fichier)}` : ""}</div>`);
   if (e.etapes?.length) detail.push(`<ul class="etapes">${e.etapes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
   else if (e.extrait?.length) detail.push(`<ul class="etapes">${e.extrait.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`);
@@ -232,12 +238,12 @@ function renduPlanning() {
     }
   } else html += `<h2>À venir</h2><div class="card vide">Rien de programmé</div>`;
   for (const [, l] of parJour(passe)) {
-    const cr = l.filter((e) => e.type === "creneau");
+    const cr = l.filter((e) => e.type === "creneau" || e.type === "prevu");
     const ok = cr.filter((e) => e.statut === "publie").length, man = l.filter((e) => e.type === "manuel").length;
     const bilan = `${ok}/${cr.length} créneaux publiés${man ? ` · ${man} manuel${man > 1 ? "s" : ""}` : ""}`;
     html += `<h2>${esc(quand(new Date(l[0].date)))}<span>${bilan}</span></h2><div class="card flush">${l.map(evenement).join("")}</div>`;
   }
-  html += `<p class="dim">✅ la tâche a publié · ❌ elle a tourné sans publier (raison tirée de son journal) · ⏭ elle n'a pas tourné · ✋ post fait à la main. Touchez une ligne pour le détail du passage.</p>`;
+  html += `<p class="dim">✅ la tâche a publié · ❌ elle a tourné sans publier (raison tirée de son journal) · ⏭ elle n'a pas tourné · ✋ post fait à la main ou par une session Claude. Les titres, notes et « à juger » viennent des sessions Claude (journal.json). Touchez une ligne pour le détail du passage.</p>`;
   $("#planning").innerHTML = html;
   $("#planning").querySelectorAll(".chips button").forEach((b) => b.onclick = () => { filtre = b.dataset.f; renduPlanning(); });
 }
