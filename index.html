@@ -83,6 +83,7 @@
   .ev > summary { list-style: none; display: flex; gap: 10px; align-items: center; padding: 9px 10px; cursor: pointer; }
   .ev > summary::-webkit-details-marker { display: none; }
   .ev.futur { background: transparent; border-style: dashed; border-left-style: solid; }
+  .ev.futur > summary { padding: 7px 10px; }
   .ev.rate { opacity: .75; }
   .ev .mini { width: 36px; height: 52px; border-radius: 6px; object-fit: cover; flex: none; background: var(--line); }
   .ev .corps { flex: 1; min-width: 0; }
@@ -170,7 +171,9 @@ const jourCle = (d) => new Date(d).toLocaleDateString("fr-CA");
 const COUL = { pepin: "#3ddc84", psy: "#b28dff", ploity: "#ffb02e", demain: "#ff7eb6", rouge: "#ff4d5e", etsi: "#5aa9ff",
   etsi2: "#3fd0e0", declic: "#f5d742", sauve: "#9aa0b0" };
 const coul = (id) => COUL[id] || "#9aa0b0";
-const court = (c) => (c?.nom || "").replace(/ \(.*/, "").replace(/^Compte façon /, "").replace(/^@/, "");
+const NOMS = { pepin: "Pépin", psy: "Psy TDAH", ploity: "Ploity", demain: "Demain", rouge: "Rouge/vert", etsi: "Clichés",
+  etsi2: "Et si 2", declic: "Déclic", sauve: "Sauve" };
+const court = (c) => NOMS[c?.id] || (c?.nom || "").replace(/ \(.*/, "").replace(/^Compte façon /, "").replace(/^@/, "");
 function quand(d) {
   const j = new Date(); j.setHours(0, 0, 0, 0);
   const k = new Date(d); k.setHours(0, 0, 0, 0);
@@ -277,10 +280,10 @@ function aFaire() {
 
 function carte(e) {
   const c = C[e.compte] || { nom: e.compte }, v = e.v, res = resultat(v);
-  const titre = e.titre_journal || (v?.titre || "").split("\n")[0] || (e.etat === "futur" ? "Post fabriqué au moment de publier" : "");
-  const src = e.tache ? "auto" : e.jid ? "session" : e.type === "manuel" ? "à la main" : "";
+  const titre = e.titre_journal || (v?.titre || "").split("\n")[0];
+  const src = e.etat === "futur" && e.tache ? "post auto" : e.tache ? "auto" : e.jid ? "session" : e.type === "manuel" ? "à la main" : "";
   let sous = "";
-  if (e.etat === "futur") sous = e.type === "prevu" ? "Programmé par une session" : (e.tache ? "Tâche " + e.tache : "");
+  if (e.etat === "futur") sous = e.type === "prevu" ? "Programmé par une session" : "";
   else if (e.etat === "rate" || e.etat === "cours") sous = e.raison || "";
   if (e.verdict) sous = "Verdict : " + e.verdict;
   else if (e.note && !sous) sous = e.note;
